@@ -1,0 +1,67 @@
+name: 24h Live Stream Recorder & Web Sync
+
+on:
+  schedule:
+    # Runs automatically every 4 hours so recording stays active 24/7 without manual clicks
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      target_channel:
+        description: "Streamer to record (e.g. uziilive, pb7live)"
+        required: false
+        default: "uziilive"
+        type: string
+      preferred_quality:
+        description: "Recording format"
+        required: true
+        type: choice
+        default: "360p_saver"
+        options:
+          - "360p_saver (Extreme Data Saver ~400k - Max Savings)"
+          - "360p_high (High Bitrate ~1000k - Sharp Motion)"
+          - "original_kick (Lossless Direct Copy - Original)"
+
+permissions:
+  contents: write
+
+jobs:
+  record_and_sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg, yt-dlp, rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg rclone curl jq
+          python3 -m pip install -q --upgrade pip yt-dlp curl_cffi
+
+      - name: Record Stream (4 Hours Window)
+        env:
+          CHANNEL: ${{ github.event.inputs.target_channel || 'uziilive' }}
+          MODE: ${{ github.event.inputs.preferred_quality || '360p_saver' }}
+        run: |
+          python3 live_sync.py
+
+      - name: Upload to Google Drive & Gofile
+        if: always()
+        env:
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+        run: |
+          python3 upload_and_update_site.py
+
+      - name: Commit Updated Site & Links
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/links.json docs/index.html
+          if git diff --cached --quiet; then
+            echo "No new stream links to commit."
+          else
+            git commit -m "Auto-update stream library & watchable links"
+            git push origin main
+          fi
