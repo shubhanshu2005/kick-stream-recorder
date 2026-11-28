@@ -46,10 +46,34 @@ jobs:
         run: |
           set -e
           mkdir -p input output
-          URL="${{ github.event.inputs.video_url }}"
+          export URL="${{ github.event.inputs.video_url }}"
           echo "Fetching input: $URL"
 
-          python3 -m yt_dlp --no-warnings -f "best[height<=720]/best" "$URL" -o "input/source.%(ext)s"
+          if ! python3 -m yt_dlp --no-warnings -f "best[height<=720]/best" "$URL" -o "input/source.%(ext)s"; then
+            echo "yt-dlp direct failed, trying curl_cffi Kick VOD API..."
+            M3U8_URL=$(python3 - << 'PY'
+          import os, re
+          from curl_cffi import requests
+
+          url = os.environ["URL"]
+          m = re.search(r"/videos/([0-9a-f-]+)", url)
+          if not m:
+              raise SystemExit(1)
+          uuid = m.group(1)
+          r = requests.get(f"https://kick.com/api/v1/video/{uuid}", impersonate="chrome120", timeout=20)
+          print("API_STATUS:", r.status_code, file=__import__("sys").stderr)
+          if r.status_code != 200:
+              print(r.text[:300], file=__import__("sys").stderr)
+              raise SystemExit(1)
+          data = r.json()
+          src = data.get("source") or ""
+          print(src)
+          PY
+          )
+            if [ -n "$M3U8_URL" ]; then
+              python3 -m yt_dlp --no-warnings -f "best[height<=720]/best" "$M3U8_URL" -o "input/source.%(ext)s"
+            fi
+          fi
 
           SRC_FILE=$(find input -type f | head -n 1)
           if [ -z "$SRC_FILE" ]; then
