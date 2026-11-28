@@ -66,6 +66,14 @@
 
       <div class="card rounded-xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white">Kick Live Status (Real-Time)</h2>
+          <button onclick="checkKickLive()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">Refresh</button>
+        </div>
+        <div id="kickLiveGrid" class="p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+
+      <div class="card rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <h2 class="text-sm font-semibold text-white">Latest Verified Recordings</h2>
           <span class="text-xs text-slate-400">Auto-Synced to Drive & Gofile</span>
         </div>
@@ -201,6 +209,39 @@
       });
     }
 
+    async function checkKickLive() {
+      const kickList = creators.filter(c => c.tier === "Kick 24/7").map(c => c.name);
+      const grid = document.getElementById("kickLiveGrid");
+      grid.innerHTML = kickList.map(ch => `
+        <a href="https://kick.com/${ch}" target="_blank" id="kick-card-${ch}" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between hover:border-slate-600">
+          <span class="font-medium text-slate-200 truncate">${ch}</span>
+          <span id="kick-badge-${ch}" class="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400">...</span>
+        </a>
+      `).join("");
+
+      await Promise.all(kickList.map(async ch => {
+        const badge = document.getElementById(`kick-badge-${ch}`);
+        const card = document.getElementById(`kick-card-${ch}`);
+        try {
+          const url = encodeURIComponent(`https://kick.com/api/v2/channels/${ch}`);
+          const res = await fetch(`https://api.allorigins.win/raw?url=${url}`);
+          if (!res.ok) throw new Error("fetch err");
+          const data = await res.json();
+          if (data && data.livestream) {
+            badge.textContent = "LIVE";
+            badge.className = "px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400 font-bold";
+            card.className = "p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-500/40 flex items-center justify-between hover:border-emerald-400";
+          } else {
+            badge.textContent = "OFFLINE";
+            badge.className = "px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-500";
+          }
+        } catch {
+          badge.textContent = "CHECK";
+          badge.className = "px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400";
+        }
+      }));
+    }
+
     fetch("links.json").then(r => r.ok ? r.json() : []).then(data => {
       const mapped = (data || []).slice(0, 10).map(d => ({
         title: d.name,
@@ -212,6 +253,7 @@
     }).catch(() => renderRecordings(defaultRecordings));
 
     renderCreators();
+    checkKickLive();
   </script>
 </body>
 </html>
