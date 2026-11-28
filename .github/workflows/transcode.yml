@@ -1,0 +1,123 @@
+name: Video Transcoder & Multi-Quality Converter
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Direct Video Link or Gofile/Kick URL"
+        required: true
+        type: string
+      output_name:
+        description: "Output file base name (e.g. uziilive_28nov)"
+        required: false
+        default: "video"
+        type: string
+      quality:
+        description: "Choose resolution & bitrate"
+        required: true
+        type: choice
+        default: "all"
+        options:
+          - "all"
+          - "360p_normal (Original Bitrate ~500k)"
+          - "360p_high (High Bitrate ~1000k)"
+          - "480p (Balanced ~1500k)"
+          - "1080p (Full HD)"
+
+permissions:
+  contents: read
+
+jobs:
+  transcode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Tools (FFmpeg, rclone, yt-dlp, curl, jq)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg rclone curl jq
+          python3 -m pip install -q --upgrade pip yt-dlp
+
+      - name: Download Source Video
+        run: |
+          mkdir -p input output
+          URL="${{ github.event.inputs.video_url }}"
+          echo "Fetching input: $URL"
+          
+          # Try yt-dlp first
+          if python3 -m yt_dlp --no-warnings "$URL" -o "input/source.%(ext)s"; then
+            echo "Downloaded via yt-dlp"
+          else
+            echo "Falling back to direct curl download..."
+            curl -L -sS "$URL" -o "input/source.mp4"
+          fi
+          
+          SRC_FILE=$(find input -type f | head -n 1)
+          if [ -z "$SRC_FILE" ]; then
+            echo "Error: Source video could not be downloaded."
+            exit 1
+          fi
+          echo "Source file ready: $SRC_FILE ($(du -h "$SRC_FILE" | cut -f1))"
+          echo "SRC_FILE=$SRC_FILE" >> $GITHUB_ENV
+
+      - name: Process Selected Qualities
+        env:
+          CHOICE: ${{ github.event.inputs.quality }}
+          BASE: ${{ github.event.inputs.output_name }}
+        run: |
+          set -e
+          echo "Selected mode: $CHOICE"
+          
+          # 360p Normal (Original Bitrate ~500k, Small size)
+          if [[ "$CHOICE" == "all" || "$CHOICE" == *"360p_normal"* ]]; then
+            echo "Encoding 360p Normal..."
+            ffmpeg -y -i "$SRC_FILE" -vf "scale=-2:360" -c:v libx264 -preset fast -b:v 500k -maxrate 600k -bufsize 1000k -c:a aac -b:a 96k "output/${BASE}_360p_normal.mp4"
+          fi
+
+          # 360p High Bitrate (~1000k, Sharper motion)
+          if [[ "$CHOICE" == "all" || "$CHOICE" == *"360p_high"* ]]; then
+            echo "Encoding 360p High Bitrate..."
+            ffmpeg -y -i "$SRC_FILE" -vf "scale=-2:360" -c:v libx264 -preset fast -b:v 1100k -maxrate 1300k -bufsize 2000k -c:a aac -b:a 128k "output/${BASE}_360p_high_bitrate.mp4"
+          fi
+
+          # 480p Balanced (~1500k)
+          if [[ "$CHOICE" == "all" || "$CHOICE" == *"480p"* ]]; then
+            echo "Encoding 480p..."
+            ffmpeg -y -i "$SRC_FILE" -vf "scale=-2:480" -c:v libx264 -preset fast -b:v 1500k -maxrate 1800k -bufsize 3000k -c:a aac -b:a 128k "output/${BASE}_480p.mp4"
+          fi
+
+          # 1080p Full HD
+          if [[ "$CHOICE" == "all" || "$CHOICE" == *"1080p"* ]]; then
+            echo "Encoding 1080p..."
+            ffmpeg -y -i "$SRC_FILE" -vf "scale=-2:1080" -c:v libx264 -preset fast -crf 22 -c:a aac -b:a 160k "output/${BASE}_1080p.mp4"
+          fi
+
+      - name: Upload to Google Drive
+        if: always()
+        env:
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+          BASE: ${{ github.event.inputs.output_name }}
+        run: |
+          if [ -z "$RCLONE_CONFIG_SECRET" ]; then
+            echo "RCLONE_CONFIG secret not set."
+            exit 1
+          fi
+          
+          printf "%s\n" "$RCLONE_CONFIG_SECRET" > /tmp/rclone.conf
+          chmod 600 /tmp/rclone.conf
+          REMOTE=$(rclone --config /tmp/rclone.conf listremotes | head -n 1)
+          
+          echo "### Transcoded Files Upload Summary" >> "$GITHUB_STEP_SUMMARY"
+          
+          for f in output/*.mp4; do
+            [ -e "$f" ] || continue
+            FNAME=$(basename "$f")
+            FSIZE=$(du -h "$f" | cut -f1)
+            echo "Uploading $FNAME to Google Drive..."
+            rclone --config /tmp/rclone.conf copyto "$f" "${REMOTE}ConvertedStreams/${BASE}/${FNAME}" --drive-chunk-size 64M
+            echo "- **$FNAME** ($FSIZE) -> Uploaded to \`${REMOTE}ConvertedStreams/${BASE}/${FNAME}\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+          rm -f /tmp/rclone.conf
