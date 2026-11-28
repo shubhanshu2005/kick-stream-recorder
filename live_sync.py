@@ -60,18 +60,32 @@ def has_cookies():
     return bool(COOKIES_FILE) and os.path.isfile(COOKIES_FILE) and os.path.getsize(COOKIES_FILE) > 20
 
 def check_live(channel):
+    # Primary: yt-dlp with chrome impersonation (bypasses Kick Cloudflare)
     cmd = [
         sys.executable, "-m", "yt_dlp",
         "--dump-json",
         "--no-warnings",
         "--quiet",
+        "--impersonate", "chrome",
         f"https://kick.com/{channel}"
     ]
     if has_cookies():
         cmd += ["--cookies", COOKIES_FILE]
     try:
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, text=True)
-        return res.returncode == 0 and bool(res.stdout.strip())
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=25, text=True)
+        if res.returncode == 0 and bool(res.stdout.strip()):
+            return True
+    except Exception:
+        pass
+    # Fallback: Kick v2 API check
+    try:
+        import urllib.request, json as _json
+        req = urllib.request.Request(
+            f"https://kick.com/api/v2/channels/{channel}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+        )
+        data = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
+        return bool(data.get("livestream"))
     except Exception:
         return False
 
@@ -82,6 +96,7 @@ def start_recorder(channel):
     cmd = [
         sys.executable, "-m", "yt_dlp",
         "--no-warnings",
+        "--impersonate", "chrome",
         "-f", "best[height<=720]/best",
         "-o", str(out_file),
     ]
