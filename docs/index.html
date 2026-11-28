@@ -31,7 +31,7 @@
     <!-- Nav Tabs -->
     <nav class="flex gap-2 overflow-x-auto pb-1">
       <button onclick="switchTab('fleet')" id="tab-fleet" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap">Live Fleet & Links</button>
-      <button onclick="switchTab('creators')" id="tab-creators" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">All Creators (23)</button>
+      <button onclick="switchTab('creators')" id="tab-creators" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">All Creators (24)</button>
       <button onclick="switchTab('controls')" id="tab-controls" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Controls & Settings</button>
     </nav>
 
@@ -67,7 +67,7 @@
       <div class="card rounded-xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-semibold text-white">All 23 Streamers · Live & Recording Status</h2>
+            <h2 class="text-sm font-semibold text-white">All 24 Streamers · Live & Recording Status</h2>
             <p id="statusTimestamp" class="text-[11px] text-slate-400">Syncing status...</p>
           </div>
           <button onclick="loadStreamerStatus()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">Refresh</button>
@@ -137,6 +137,7 @@
     ];
 
     const creators = [
+      { name: "Rz Is Live 00 (Priority)", handle: "@rzislive00", tier: "Normal + VIP YT" },
       { name: "Keyhhtt", handle: "@keyhhtt", tier: "Normal YT" },
       { name: "Anurag Pratap", handle: "@anuragpratap7633", tier: "Normal YT" },
       { name: "Uzii Live", handle: "@UziiLive", tier: "Normal YT" },

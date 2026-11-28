@@ -11,6 +11,7 @@ KICK_CREATORS = [
 ]
 
 YT_CREATORS = [
+    {"name": "Rz Is Live 00 (Priority)", "handle": "@rzislive00", "cid": "UC9h8oT8--WPY1R4z-OMDKNg", "tier": "YT Normal + VIP"},
     {"name": "Keyhhtt", "handle": "@keyhhtt", "cid": "UCIO9Yxrs9uAZgdrrZr-yc3A", "tier": "YT Normal"},
     {"name": "Anurag Pratap", "handle": "@anuragpratap7633", "cid": "UCMMSseLajKweHbkONabSIDw", "tier": "YT Normal"},
     {"name": "Uzii Live", "handle": "@UziiLive", "cid": "UCTAROT2c3_EvJCjP8o9R2Yw", "tier": "YT Normal"},
