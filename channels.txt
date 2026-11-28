@@ -1,7 +1,12 @@
-# Add Kick channel usernames here, one per line.
-# Any creator in this list will be monitored 24/7.
+# Kick Creator Watchlist (24/7 Auto-Detection & Recording)
 uziilive
 pb7live
+riktorrr
+rishuomelive
+us-tarun1
+kalkilive
+bagadbillagang
+rachitdhingra
 ac7ionman
 xqc
 adinross
