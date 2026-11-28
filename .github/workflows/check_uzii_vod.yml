@@ -1,0 +1,41 @@
+name: Check Kick VODs
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Kick channel slug"
+        required: true
+        default: "uziilive"
+        type: string
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install curl_cffi
+        run: python3 -m pip install -q curl_cffi
+
+      - name: Fetch Kick VOD list
+        env:
+          CHANNEL: ${{ github.event.inputs.channel }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          from curl_cffi import requests
+
+          ch = os.environ["CHANNEL"]
+          r = requests.get(f"https://kick.com/api/v2/channels/{ch}", impersonate="chrome120", timeout=20)
+          print("HTTP:", r.status_code)
+          if r.status_code != 200:
+              print(r.text[:400])
+              raise SystemExit(1)
+
+          data = r.json()
+          vods = data.get("previous_livestreams") or []
+          print(f"Found {len(vods)} VODs for {ch}:")
+          for v in vods[:10]:
+              vid = v.get("video") or {}
+              print(f"- id={v.get('id')} | created_at={v.get('created_at')} | duration={v.get('duration')} | uuid={vid.get('uuid')} | title={v.get('session_title')}")
+          EOF
