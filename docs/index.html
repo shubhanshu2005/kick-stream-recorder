@@ -3,279 +3,284 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Uzii & Kick 24h Stream Watcher & Data Saver</title>
+  <title>LiveVault Control Center — Simple Dashboard</title>
   <style>
     :root {
       --bg: #0b0f19;
-      --card: #151d2e;
+      --card: #131b2e;
+      --card-inner: #0d1322;
       --accent: #10b981;
       --accent-hover: #059669;
+      --blue: #3b82f6;
+      --yellow: #f59e0b;
+      --red: #ef4444;
       --text: #f1f5f9;
-      --text-dim: #94a3b8;
-      --border: #222f47;
-      --tag-green: #064e3b;
-      --tag-blue: #1e3a8a;
+      --dim: #94a3b8;
+      --border: #23304c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 24px 16px; min-height: 100vh; }
-    .container { max-width: 720px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 28px; }
-    h1 { font-size: 26px; color: var(--accent); margin-bottom: 8px; font-weight: 800; }
-    p.desc { color: var(--text-dim); font-size: 14px; line-height: 1.5; }
+    body { background: var(--bg); color: var(--text); padding: 20px 14px 48px; line-height: 1.5; }
+    .container { max-width: 820px; margin: 0 auto; }
 
-    .badge-bar { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-    .status-badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: var(--tag-green);
-      color: #6ee7b7;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    header p { font-size: 14px; color: var(--dim); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--card); color: var(--dim); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 2s infinite; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+    .tab-btn.active { background: var(--accent); color: #07130f; border-color: var(--accent); }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .section { display: none; }
+    .section.active { display: block; }
 
-    .mode-box {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 18px;
     }
-    @media (max-width: 580px) { .mode-box { grid-template-columns: 1fr; } }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 17px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--dim); margin-bottom: 12px; }
 
-    .mode-option {
-      background: #0d1322;
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s;
+    .btn-sm {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .mode-option:hover { border-color: var(--accent); }
-    .mode-option.active { border-color: var(--accent); background: #064e3b33; }
-    .mode-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .mode-desc { font-size: 11px; color: var(--text-dim); }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent); color: #07130f; border: none; padding: 11px 16px;
+      border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
 
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-dim); }
-    input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0b0f19;
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 14px;
+    .run-item {
+      background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    input:focus { outline: none; border-color: var(--accent); }
+    .run-name { font-weight: 600; font-size: 14px; }
+    .run-meta { font-size: 12px; color: var(--dim); margin-top: 2px; }
+    .run-reason { font-size: 12px; color: #fca5a5; margin-top: 4px; }
 
-    .btn {
-      width: 100%;
-      background: var(--accent);
-      color: #0b0f19;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 14px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: var(--accent-hover); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-run { background: #78350f; color: #fde68a; }
+    .b-ok { background: #064e3b; color: #6ee7b7; }
+    .b-fail { background: #7f1d1d; color: #fecaca; }
 
-    .stream-list { list-style: none; }
-    .stream-item {
-      padding: 14px;
-      background: #0d1322;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .folder-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .folder-box {
+      background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
     }
-    .stream-info { display: flex; flex-direction: column; gap: 4px; }
-    .stream-name { font-weight: 600; font-size: 14px; color: #fff; }
-    .stream-meta { font-size: 12px; color: var(--text-dim); display: flex; gap: 8px; align-items: center; }
-    .pill { background: #1e293b; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+    .folder-box h3 { font-size: 14px; color: #93c5fd; margin-bottom: 4px; }
+    .folder-box p { font-size: 12px; color: var(--dim); }
 
-    .links-group { display: flex; gap: 8px; }
-    .watch-btn {
-      background: #1e3a8a;
-      color: #93c5fd;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: background 0.2s;
+    .err-box {
+      background: var(--card-inner); border-left: 3px solid var(--yellow); border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 10px;
     }
-    .watch-btn:hover { background: #2563eb; }
-    .drive-btn {
-      background: #166534;
-      color: #86efac;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .drive-btn:hover { background: #15803d; }
+    .err-box h4 { font-size: 14px; color: #fde68a; margin-bottom: 4px; }
+    .err-box p { font-size: 13px; color: var(--dim); }
 
-    footer { text-align: center; color: var(--text-dim); font-size: 12px; margin-top: 32px; }
+    .stream-row {
+      background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    footer { text-align: center; margin-top: 28px; font-size: 12px; color: var(--dim); }
     footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
-
   <div class="container">
     <header>
-      <h1>⚡ LiveVault 24h Portal</h1>
-      <p class="desc">Kal tak non-stop background shifts: 360p Data Saver, 360p High Bitrate, ya Original Kick stream.</p>
-      <div class="badge-bar">
-        <span class="status-badge"><span class="status-dot"></span> Active 24h GitHub Shifts</span>
-        <span class="status-badge" style="background:#1e3a8a; color:#93c5fd;">Data Saver Enabled</span>
-      </div>
+      <h1>⚡ LiveVault Easy Control Center</h1>
+      <p>Sab kuch ek jagah — Live Status, Saved Folders, Watch Links aur Simple Error Guide (100% Private).</p>
     </header>
 
-    <!-- Transcode / Record Controls -->
-    <div class="card">
-      <div class="card-title">
-        <span>🎬 Start Stream Shift (Data Saver)</span>
-      </div>
-
-      <label>Choose Quality Profile:</label>
-      <div class="mode-box">
-        <div class="mode-option active" onclick="setMode('360p_saver', this)">
-          <div class="mode-title">360p Data Saver</div>
-          <div class="mode-desc">~400kbps (1h = ~180MB) Max Mobile Savings</div>
-        </div>
-        <div class="mode-option" onclick="setMode('360p_high', this)">
-          <div class="mode-title">360p High Bitrate</div>
-          <div class="mode-desc">~1000kbps Sharper for Gaming/Text</div>
-        </div>
-        <div class="mode-option" onclick="setMode('original_kick', this)">
-          <div class="mode-title">Original Kick</div>
-          <div class="mode-desc">Lossless direct source copy</div>
-        </div>
-      </div>
-
-      <label for="channelInput">Streamer Channel Username</label>
-      <input type="text" id="channelInput" value="uziilive" placeholder="e.g. uziilive, pb7live">
-
-      <button class="btn" onclick="openShiftRunner()">🚀 Run New Shift on GitHub Actions</button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('status', this)">🔴 Live &amp; Status</button>
+      <button class="tab-btn" onclick="showTab('folders', this)">📁 Download Folders</button>
+      <button class="tab-btn" onclick="showTab('watch', this)">📺 Uzii Streams</button>
+      <button class="tab-btn" onclick="showTab('errors', this)">🛠️ Errors Guide</button>
     </div>
 
-    <!-- Live Watch Library -->
-    <div class="card">
-      <div class="card-title">
-        <span>📺 UziiLive 27 & 28 Nov Ready Streams</span>
-        <span style="font-size:12px; color:var(--text-dim);">Watchable Links</span>
+    <!-- TAB 1: LIVE & STATUS -->
+    <div id="tab-status" class="section active">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📡 Abhi Kya Chal Raha Hai (Live Jobs)</div>
+          <button class="btn-sm" onclick="loadRuns()">🔄 Refresh</button>
+        </div>
+        <p class="sub">Yahan aapke recorder aur converter jobs ka real-time status simple bhasha me dikhta hai.</p>
+        <div id="runsContainer">Loading live status...</div>
       </div>
 
-      <ul class="stream-list">
-        <li class="stream-item" style="border-color: var(--accent);">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Full Kick VOD (27–28 Nov)</span>
-            <div class="stream-meta">
-              <span>Kick Official VOD</span>
-              <span class="pill">Full Stream</span>
-            </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎬 Quick Start Actions</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn-primary" href="https://github.com/shubhanshu2005/kick-stream-recorder/actions/workflows/record.yml" target="_blank">🔴 Record Live Stream</a>
+          <a class="btn-primary" style="background:var(--blue); color:#fff;" href="https://github.com/shubhanshu2005/kick-stream-recorder/actions/workflows/transcode_from_drive.yml" target="_blank">🎞️ Convert Drive Video (360p/480p)</a>
+          <a class="btn-sm" href="https://shubhanshu2005.github.io/livevault-cloud/" target="_blank">☁️ Open LiveVault Cloud Status</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FOLDERS -->
+    <div id="tab-folders" class="section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📁 Aapke Google Drive Folders (Private)</div>
+          <a class="btn-primary" href="https://drive.google.com/drive/my-drive" target="_blank">Open Google Drive ↗</a>
+        </div>
+        <p class="sub">Aapki saari recordings sirf aapke private Google Drive me save hoti hain (kisi ko dikhti nahi):</p>
+        <div class="folder-grid">
+          <div class="folder-box">
+            <h3>📁 KickRecordings/</h3>
+            <p>Yahan har recorded Kick live stream (`streamer/date/`) automatically save hoti hai.</p>
           </div>
-          <div class="links-group">
-            <a href="https://kick.com/uziilive/videos/01a21e17-8e70-78fc-adba-2e5f5258f0fc" target="_blank" class="drive-btn">▶ Watch on Kick</a>
+          <div class="folder-box">
+            <h3>📁 ConvertedStreams/</h3>
+            <p>Yahan <b>360p High Bitrate</b>, <b>480p</b>, aur <b>360p Data Saver</b> MP4 videos milti hain (browser me seedha chalti hain).</p>
           </div>
-        </li>
-        <li class="stream-item">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Part 1</span>
-            <div class="stream-meta">
-              <span>28 Nov 12:11 AM IST</span>
-              <span class="pill">1.43 GB</span>
-            </div>
+          <div class="folder-box">
+            <h3>📁 UziiInput/</h3>
+            <p>Agar koi `.ts` video download kiya hai to is folder me daalein, phir <b>Convert Drive Video</b> button dabakar MP4 banayein.</p>
           </div>
-          <div class="links-group">
-            <a href="https://gofile.io/d/mdjyEDFe" target="_blank" class="watch-btn">▶ Watch Gofile</a>
+          <div class="folder-box">
+            <h3>📁 LiveVault/</h3>
+            <p>Aapke `livevault-cloud` auto-recorder ki Kick &amp; YouTube recordings is folder me milti hain.</p>
           </div>
-        </li>
-        <li class="stream-item">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Part 2</span>
-            <div class="stream-meta">
-              <span>28 Nov 01:11 AM IST</span>
-              <span class="pill">1.43 GB</span>
-            </div>
-          </div>
-          <div class="links-group">
-            <a href="https://gofile.io/d/VP3kKjKr" target="_blank" class="watch-btn">▶ Watch Gofile</a>
-          </div>
-        </li>
-        <li class="stream-item">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Part 3</span>
-            <div class="stream-meta">
-              <span>28 Nov 02:13 AM IST</span>
-              <span class="pill">1.44 GB</span>
-            </div>
-          </div>
-          <div class="links-group">
-            <a href="https://gofile.io/d/dHpCesPu" target="_blank" class="watch-btn">▶ Watch Gofile</a>
-          </div>
-        </li>
-        <li class="stream-item">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Part 4</span>
-            <div class="stream-meta">
-              <span>28 Nov 03:11 AM IST</span>
-              <span class="pill">1.43 GB</span>
-            </div>
-          </div>
-          <div class="links-group">
-            <a href="https://gofile.io/d/UlSX3KH6" target="_blank" class="watch-btn">▶ Watch Gofile</a>
-          </div>
-        </li>
-        <li class="stream-item">
-          <div class="stream-info">
-            <span class="stream-name">uziilive - Part 5</span>
-            <div class="stream-meta">
-              <span>28 Nov 04:09 AM IST</span>
-              <span class="pill">1.39 GB</span>
-            </div>
-          </div>
-          <div class="links-group">
-            <a href="https://gofile.io/d/zWoJEIRG" target="_blank" class="watch-btn">▶ Watch Gofile</a>
-          </div>
-        </li>
-      </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: UZII STREAMS -->
+    <div id="tab-watch" class="section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📺 UziiLive 27–28 Nov Recordings</div>
+        </div>
+        <p class="sub">
+          <b>Note:</b> Gofile par ye files `.ts` format me hain, isliye Gofile inhe online play nahi karta — <b>Download</b> karke <b>VLC Player</b> me dekhein, ya Google Drive ke <b>UziiInput/</b> me daalkar <b>360p/480p MP4</b> banayein.
+        </p>
+        <div class="stream-row">
+          <div><div class="run-name">Uzii Kick VOD (Official Page)</div><div class="run-meta">Subscriber-only on Kick</div></div>
+          <a class="btn-sm" href="https://kick.com/uziilive/videos/01a21e17-8e70-78fc-adba-2e5f5258f0fc" target="_blank">Open Kick ↗</a>
+        </div>
+        <div class="stream-row">
+          <div><div class="run-name">Part 1 (1.5 GB .ts)</div><div class="run-meta">28 Nov 12:11 AM IST</div></div>
+          <a class="btn-sm" href="https://gofile.io/d/mdjyEDFe" target="_blank">Gofile Link ↗</a>
+        </div>
+        <div class="stream-row">
+          <div><div class="run-name">Part 2 (1.43 GB .ts)</div><div class="run-meta">28 Nov 01:11 AM IST</div></div>
+          <a class="btn-sm" href="https://gofile.io/d/VP3kKjKr" target="_blank">Gofile Link ↗</a>
+        </div>
+        <div class="stream-row">
+          <div><div class="run-name">Part 3 (1.44 GB .ts)</div><div class="run-meta">28 Nov 02:13 AM IST</div></div>
+          <a class="btn-sm" href="https://gofile.io/d/dHpCesPu" target="_blank">Gofile Link ↗</a>
+        </div>
+        <div class="stream-row">
+          <div><div class="run-name">Part 4 (1.43 GB .ts)</div><div class="run-meta">28 Nov 03:11 AM IST</div></div>
+          <a class="btn-sm" href="https://gofile.io/d/UlSX3KH6" target="_blank">Gofile Link ↗</a>
+        </div>
+        <div class="stream-row">
+          <div><div class="run-name">Part 5 (1.39 GB .ts)</div><div class="run-meta">28 Nov 04:09 AM IST</div></div>
+          <a class="btn-sm" href="https://gofile.io/d/zWoJEIRG" target="_blank">Gofile Link ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ERRORS GUIDE -->
+    <div id="tab-errors" class="section">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">🛠️ Common Errors Aur Unka Simple Matlab</div>
+
+        <div class="err-box">
+          <h4>1. "403 Forbidden / Checking subscription status"</h4>
+          <p><b>Matlab:</b> Streamer ne apna VOD sirf Subscribers ke liye lock rakha hai. Bina subscribed account ki cookies ke server use download nahi kar sakta. <b>Hal:</b> Gofile link se download karein ya `KICK_COOKIES` add karein.</p>
+        </div>
+
+        <div class="err-box">
+          <h4>2. "Gofile: error-notPremium / 401 Unauthorized"</h4>
+          <p><b>Matlab:</b> Gofile server-to-server automatic download block karta hai. <b>Hal:</b> Browser me link khol kar Download dabayein aur file ko Drive ke `UziiInput/` me daalein.</p>
+        </div>
+
+        <div class="err-box">
+          <h4>3. "Gofile me video play nahi ho rahi"</h4>
+          <p><b>Matlab:</b> File `.ts` format me hai jisme browser player nahi chalta. <b>Hal:</b> Download karke <b>VLC Player</b> me chalayein, ya `Convert Drive Video` se MP4 banayein.</p>
+        </div>
+
+        <div class="err-box">
+          <h4>4. "No files found in input/"</h4>
+          <p><b>Matlab:</b> Google Drive ke `UziiInput/` folder me abhi koi video file nahi hai. Pehle wahan video upload karein phir convert chalayein.</p>
+        </div>
+      </div>
     </div>
 
     <footer>
-      <p>Automated by <a href="https://github.com/shubhanshu2005/kick-stream-recorder" target="_blank">shubhanshu2005/kick-stream-recorder</a></p>
+      Private Control Portal · <a href="https://github.com/shubhanshu2005/kick-stream-recorder" target="_blank">GitHub Repo</a>
     </footer>
   </div>
 
   <script>
-    let selectedMode = '360p_saver';
-
-    function setMode(mode, el) {
-      selectedMode = mode;
-      document.querySelectorAll('.mode-option').forEach(opt => opt.classList.remove('active'));
-      el.classList.add('active');
+    function showTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
     }
 
-    function openShiftRunner() {
-      const channel = document.getElementById('channelInput').value.trim() || 'uziilive';
-      const url = `https://github.com/shubhanshu2005/kick-stream-recorder/actions/workflows/auto_record_sync.yml`;
-      window.open(url, '_blank');
+    function explainFailure(name) {
+      if (name.includes('Transcoder')) return 'Wajah: Kick VOD subscriber-only (403) ya Gofile server download block tha.';
+      if (name.includes('Drive')) return 'Wajah: Drive ke UziiInput folder me file nahi mili ya encode fail hua.';
+      return 'Wajah: Logs dekhne ke liye run par click karein.';
     }
+
+    async function loadRuns() {
+      const box = document.getElementById('runsContainer');
+      box.innerHTML = 'Refreshing...';
+      try {
+        const res = await fetch('https://api.github.com/repos/shubhanshu2005/kick-stream-recorder/actions/runs?per_page=8');
+        const data = await res.json();
+        const runs = (data.workflow_runs || []).filter(r => !r.name.includes('pages'));
+        if (!runs.length) {
+          box.innerHTML = '<p class="sub">Abhi koi job nahi mila.</p>';
+          return;
+        }
+        box.innerHTML = runs.map(r => {
+          let badge = '<span class="badge b-run">⏳ Running</span>';
+          let reason = '';
+          if (r.status === 'completed') {
+            if (r.conclusion === 'success') badge = '<span class="badge b-ok">✅ Completed</span>';
+            else {
+              badge = '<span class="badge b-fail">❌ Failed</span>';
+              reason = `<div class="run-reason">${explainFailure(r.name)}</div>`;
+            }
+          }
+          const t = new Date(r.created_at).toLocaleString();
+          return `
+            <div class="run-item">
+              <div>
+                <div class="run-name">${r.name}</div>
+                <div class="run-meta">${t}</div>
+                ${reason}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${badge}
+                <a class="btn-sm" href="${r.html_url}" target="_blank">Logs ↗</a>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<p class="sub">Status load karne me network issue aaya. Refresh try karein.</p>';
+      }
+    }
+
+    loadRuns();
   </script>
 </body>
 </html>
