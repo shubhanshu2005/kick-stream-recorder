@@ -1,0 +1,103 @@
+name: YouTube VOD Downloader (Drive / Gofile)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "YouTube Video / Live VOD URL"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Start bgutil PO-Token server
+        run: |
+          docker run -d --name bgutil -p 4416:4416 brainicism/bgutil-ytdlp-pot-provider || true
+          sleep 3
+
+      - name: Install Deno, FFmpeg, rclone, yt-dlp & Cloudflare WARP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg jq curl unzip gnupg lsb-release rclone
+          curl -fsSL https://deno.land/install.sh | sh
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          python3 -m pip install -q -U "yt-dlp[default,curl-cffi]" bgutil-ytdlp-pot-provider
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq cloudflare-warp || true
+          sudo systemctl start warp-svc || true
+          sleep 2
+          warp-cli --accept-tos registration new || true
+          warp-cli --accept-tos mode proxy || true
+          warp-cli --accept-tos proxy port 40000 || true
+          warp-cli --accept-tos connect || true
+          sleep 3
+
+      - name: Download Video (1080p priority -> 720p fallback)
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          VIDEO_URL: ${{ github.event.inputs.url }}
+        run: |
+          export PATH="$HOME/.deno/bin:$PATH"
+          mkdir -p out
+          COOKIE_ARGS=()
+          if [ -n "$YT_COOKIES" ]; then
+            printf "%s\n" "$YT_COOKIES" > /tmp/cookies.txt
+            COOKIE_ARGS=(--cookies /tmp/cookies.txt)
+          fi
+          PROXY_ARGS=()
+          if curl -s --max-time 8 --proxy socks5h://127.0.0.1:40000 https://cloudflare.com/cdn-cgi/trace | grep -q "warp=on"; then
+            PROXY_ARGS=(--proxy socks5h://127.0.0.1:40000)
+          fi
+          FMT="bestvideo[height=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height=1080]+bestaudio/bestvideo[height=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height=720]+bestaudio/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+          COMMON=(
+            "${COOKIE_ARGS[@]}" --no-playlist
+            --js-runtimes deno --remote-components ejs:github
+            --concurrent-fragments 8 --retries 10 --fragment-retries 10
+            --merge-output-format mp4 -f "$FMT"
+            -o "out/%(title).80s [%(id)s].%(ext)s"
+          )
+          yt-dlp "${PROXY_ARGS[@]}" "${COMMON[@]}" "$VIDEO_URL" || \
+          yt-dlp "${PROXY_ARGS[@]}" "${COMMON[@]}" --extractor-args "youtube:player_client=web_safari,mweb,tv" "$VIDEO_URL" || \
+          yt-dlp "${COMMON[@]}" --extractor-args "youtube:player_client=web_safari,mweb,web" "$VIDEO_URL"
+          rm -f /tmp/cookies.txt
+          ls -lh out/
+
+      - name: Upload to Private Google Drive (with Gofile Fallback)
+        env:
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+        run: |
+          if [ -n "$RCLONE_CONFIG" ]; then
+            printf "%s\n" "$RCLONE_CONFIG" > /tmp/rclone.conf
+            chmod 600 /tmp/rclone.conf
+            REMOTE=$(rclone --config /tmp/rclone.conf listremotes | head -n 1)
+            rclone --config /tmp/rclone.conf copy out/ "${REMOTE}SavedVideos/" --drive-chunk-size 64M
+            echo "### Uploaded to Google Drive: SavedVideos/" >> "$GITHUB_STEP_SUMMARY"
+            rm -f /tmp/rclone.conf
+            exit 0
+          fi
+
+          AUTH_ARGS=()
+          [ -n "$GOFILE_TOKEN" ] && AUTH_ARGS=(-H "Authorization: Bearer $GOFILE_TOKEN")
+          for f in out/*; do
+            [ -f "$f" ] || continue
+            RESP=$(curl -sS --retry 3 --max-time 3600 "${AUTH_ARGS[@]}" -X POST "https://upload.gofile.io/uploadfile" -F "file=@$f" || true)
+            LINK=$(echo "$RESP" | jq -r '.data.downloadPage // empty')
+            if [ -z "$LINK" ]; then
+              SRV=$(curl -sS "https://api.gofile.io/servers" | jq -r '.data.servers[0].name // empty')
+              [ -n "$SRV" ] && RESP=$(curl -sS --retry 3 --max-time 3600 "${AUTH_ARGS[@]}" -X POST "https://${SRV}.gofile.io/contents/uploadfile" -F "file=@$f" || true)
+              LINK=$(echo "$RESP" | jq -r '.data.downloadPage // empty')
+            fi
+            if [ -n "$LINK" ]; then
+              echo "### Gofile Link: $LINK" >> "$GITHUB_STEP_SUMMARY"
+            else
+              exit 1
+            fi
+          done

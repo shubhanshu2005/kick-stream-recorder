@@ -1,0 +1,70 @@
+name: YouTube Live Stream Recorder
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel_handle:
+        description: "YouTube Handle (e.g. @UziiLive, @Rachitdhingra)"
+        required: true
+        type: string
+      channel_id:
+        description: "Optional YouTube Channel ID (UC...)"
+        required: false
+        default: ""
+        type: string
+      hours:
+        description: "Max duration in hours (up to 5.0)"
+        required: false
+        default: "2.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Node.js 22
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg, rclone, yt-dlp & Start bgutil PO-Token Server
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg jq curl rclone
+          python3 -m pip install -q --upgrade pip
+          pip install -q -r requirements.txt
+          docker run -d --name bgutil -p 4416:4416 brainicism/bgutil-ytdlp-pot-provider || true
+          sleep 3
+
+      - name: Run YouTube Live Recorder
+        env:
+          CHANNEL_HANDLE: ${{ github.event.inputs.channel_handle }}
+          TARGET_CHANNEL_ID: ${{ github.event.inputs.channel_id }}
+          HOURS: ${{ github.event.inputs.hours || '2.0' }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p /tmp/yt_recorder
+          if [ -n "$YT_COOKIES" ]; then
+            printf "%s\n" "$YT_COOKIES" > /tmp/yt_recorder/cookies.txt
+            chmod 600 /tmp/yt_recorder/cookies.txt
+          fi
+          if [ -n "$RCLONE_CONFIG" ]; then
+            printf "%s\n" "$RCLONE_CONFIG" > /tmp/yt_recorder/rclone.conf
+            chmod 600 /tmp/yt_recorder/rclone.conf
+          fi
+          python3 yt_recorder.py
+          rm -f /tmp/yt_recorder/cookies.txt /tmp/yt_recorder/rclone.conf
