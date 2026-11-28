@@ -1,0 +1,93 @@
+name: Convert Drive Video (360p High / 480p / 360p Saver)
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_path:
+        description: "Google Drive folder or file path (e.g. UziiInput)"
+        required: true
+        default: "UziiInput"
+        type: string
+      quality:
+        description: "Quality to generate"
+        required: true
+        type: choice
+        default: "all_3"
+        options:
+          - "all_3 (360p High + 480p + 360p Saver)"
+          - "360p_high (1100k Sharp)"
+          - "480p (1600k Balanced)"
+          - "360p_saver (500k Low Data)"
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Install FFmpeg & rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg rclone
+
+      - name: Download from Google Drive
+        env:
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+          DRIVE_PATH: ${{ github.event.inputs.drive_path }}
+        run: |
+          set -e
+          mkdir -p input output
+          printf "%s\n" "$RCLONE_CONFIG_SECRET" > /tmp/rclone.conf
+          chmod 600 /tmp/rclone.conf
+          REMOTE=$(rclone --config /tmp/rclone.conf listremotes | head -n 1)
+          rclone --config /tmp/rclone.conf copy "${REMOTE}${DRIVE_PATH}" input/ --transfers 2
+          rm -f /tmp/rclone.conf
+          ls -lh input/
+
+      - name: Encode Watchable Qualities (16:9 + FastStart)
+        env:
+          CHOICE: ${{ github.event.inputs.quality }}
+        run: |
+          set -e
+          shopt -s nullglob
+          FILES=(input/*)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No files found in input/."
+            exit 1
+          fi
+
+          for SRC in "${FILES[@]}"; do
+            [ -f "$SRC" ] || continue
+            NAME=$(basename "$SRC")
+            BASE="${NAME%.*}"
+
+            if [[ "$CHOICE" == "all_3"* || "$CHOICE" == "360p_high"* ]]; then
+              echo "Encoding 360p High Bitrate for $NAME..."
+              ffmpeg -y -i "$SRC" -vf "scale=-2:360" -c:v libx264 -preset fast -profile:v high -pix_fmt yuv420p -b:v 1100k -maxrate 1300k -bufsize 2000k -c:a aac -b:a 128k -movflags +faststart "output/${BASE}_360p_high.mp4"
+            fi
+
+            if [[ "$CHOICE" == "all_3"* || "$CHOICE" == "480p"* ]]; then
+              echo "Encoding 480p for $NAME..."
+              ffmpeg -y -i "$SRC" -vf "scale=-2:480" -c:v libx264 -preset fast -profile:v high -pix_fmt yuv420p -b:v 1600k -maxrate 1900k -bufsize 3000k -c:a aac -b:a 128k -movflags +faststart "output/${BASE}_480p.mp4"
+            fi
+
+            if [[ "$CHOICE" == "all_3"* || "$CHOICE" == "360p_saver"* ]]; then
+              echo "Encoding 360p Data Saver for $NAME..."
+              ffmpeg -y -i "$SRC" -vf "scale=-2:360" -c:v libx264 -preset fast -profile:v main -pix_fmt yuv420p -b:v 500k -maxrate 600k -bufsize 1000k -c:a aac -b:a 96k -movflags +faststart "output/${BASE}_360p_saver.mp4"
+            fi
+          done
+          ls -lh output/
+
+      - name: Upload Converted Videos to Private Google Drive
+        env:
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          set -e
+          printf "%s\n" "$RCLONE_CONFIG_SECRET" > /tmp/rclone.conf
+          chmod 600 /tmp/rclone.conf
+          REMOTE=$(rclone --config /tmp/rclone.conf listremotes | head -n 1)
+          rclone --config /tmp/rclone.conf copy output/ "${REMOTE}ConvertedStreams/uziilive/" --drive-chunk-size 64M --transfers 2
+          rm -f /tmp/rclone.conf
+          echo "Uploaded all converted files to ${REMOTE}ConvertedStreams/uziilive/" >> "$GITHUB_STEP_SUMMARY"
