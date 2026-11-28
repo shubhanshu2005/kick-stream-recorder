@@ -1,0 +1,114 @@
+name: Kick Stream Recorder
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Kick channel slug (e.g. xqc, adinross)"
+        required: true
+        type: string
+      hours:
+        description: "Max duration in hours (e.g. 1.0, 2.0, max 4.0)"
+        required: false
+        default: "2.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg jq curl rclone
+          python3 -m pip install -q --upgrade pip
+          pip install -q -r requirements.txt
+
+      - name: Prepare Optional Kick Cookies
+        env:
+          KICK_COOKIES_SECRET: ${{ secrets.KICK_COOKIES }}
+        run: |
+          if [ -n "$KICK_COOKIES_SECRET" ]; then
+            printf "%s\n" "$KICK_COOKIES_SECRET" > cookies.txt
+            chmod 600 cookies.txt
+            echo "Loaded KICK_COOKIES from GitHub Secret."
+          else
+            echo "No KICK_COOKIES secret set; running cookie-free."
+          fi
+
+      - name: Run Kick Recorder
+        env:
+          CHANNEL_HANDLE: ${{ github.event.inputs.channel }}
+          HOURS: ${{ github.event.inputs.hours || '2.0' }}
+          COOKIES_FILE: "./cookies.txt"
+          OUT_DIR: "./streams"
+        run: |
+          python3 recorder.py
+          rm -f cookies.txt
+
+      - name: Upload Recordings (Google Drive / Gofile)
+        if: always()
+        env:
+          CHANNEL_HANDLE: ${{ github.event.inputs.channel }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          mkdir -p ./streams
+          mapfile -t FILES < <(find ./streams -type f \( -name "*.ts" -o -name "*.mp4" \) -size +1M | sort)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No recordings found to upload."
+            exit 0
+          fi
+
+          for f in "${FILES[@]}"; do
+            FNAME=$(basename "$f")
+            FSIZE_MB=$(du -m "$f" | cut -f1)
+
+            # Priority 1: Google Drive via rclone
+            if [ -n "$RCLONE_CONFIG_SECRET" ]; then
+              printf "%s\n" "$RCLONE_CONFIG_SECRET" > /tmp/rclone.conf
+              chmod 600 /tmp/rclone.conf
+              REMOTE=$(rclone --config /tmp/rclone.conf listremotes | head -n 1)
+              DATE_DIR=$(date -u +"%Y-%m-%d")
+              echo "Uploading $FNAME to Google Drive (${REMOTE}KickRecordings/${CHANNEL_HANDLE}/${DATE_DIR}/)..."
+              rclone --config /tmp/rclone.conf copyto "$f" "${REMOTE}KickRecordings/${CHANNEL_HANDLE}/${DATE_DIR}/${FNAME}" --drive-chunk-size 64M
+              echo "- **Google Drive ($FNAME, ${FSIZE_MB} MB):** Uploaded to \`${REMOTE}KickRecordings/${CHANNEL_HANDLE}/${DATE_DIR}/${FNAME}\`" >> "$GITHUB_STEP_SUMMARY"
+              rm -f /tmp/rclone.conf
+              continue
+            fi
+
+            # Priority 2: Gofile fallback
+            AUTH_ARGS=()
+            [ -n "$GOFILE_TOKEN" ] && AUTH_ARGS=(-H "Authorization: Bearer $GOFILE_TOKEN")
+
+            echo "Uploading $FNAME (${FSIZE_MB} MB) to Gofile..."
+            RESP=$(curl -sS --connect-timeout 20 --max-time 1200 "${AUTH_ARGS[@]}" -X POST "https://upload.gofile.io/uploadfile" -F "file=@$f" || true)
+            LINK=$(echo "$RESP" | jq -r '.data.downloadPage // empty' 2>/dev/null || true)
+
+            if [ -z "$LINK" ]; then
+              SRV=$(curl -sS --max-time 15 "https://api.gofile.io/servers" | jq -r '.data.servers[0].name // empty' 2>/dev/null || true)
+              if [ -n "$SRV" ]; then
+                RESP=$(curl -sS --connect-timeout 20 --max-time 1200 "${AUTH_ARGS[@]}" -X POST "https://${SRV}.gofile.io/contents/uploadfile" -F "file=@$f" || true)
+                LINK=$(echo "$RESP" | jq -r '.data.downloadPage // empty' 2>/dev/null || true)
+              fi
+            fi
+
+            if [ -n "$LINK" ]; then
+              echo "GOFILE DOWNLOAD LINK: $LINK"
+              echo "- **Gofile ($FNAME, ${FSIZE_MB} MB):** $LINK" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "ERROR: Upload failed for $FNAME"
+            fi
+          done
