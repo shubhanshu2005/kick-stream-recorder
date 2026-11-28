@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+
+# Cookies & Credentials (NEVER COMMIT SENSITIVE TOKENS)
+*cookie*
+*.cookies
+cookies.txt
+cookies_yt.txt
+cookies_kick.txt
+rclone.conf
+
+# Output files
+output/
+output_streams/
+*.mp4
+*.mkv
+*.ts
+*.log
