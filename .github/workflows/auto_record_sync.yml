@@ -15,7 +15,7 @@ on:
         description: "Recording format"
         required: true
         type: choice
-        default: "360p_saver"
+        default: "360p_saver (Extreme Data Saver ~450k - Crisp & Sharp)"
         options:
           - "360p_saver (Extreme Data Saver ~450k - Crisp & Sharp)"
           - "360p_high (High Bitrate ~1000k - Sharp Motion)"
