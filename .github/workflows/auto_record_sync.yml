@@ -6,10 +6,10 @@ on:
     - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
-      target_channel:
-        description: "Streamer to record (e.g. uziilive, pb7live)"
+      target_channels:
+        description: "Channels to monitor (comma-separated, e.g. uziilive, pb7live, xqc - or leave blank to use channels.txt)"
         required: false
-        default: "uziilive"
+        default: ""
         type: string
       preferred_quality:
         description: "Recording format"
@@ -58,7 +58,7 @@ jobs:
 
       - name: Live Monitoring & Continuous Recorder Loop (Up to 5.5 Hours)
         env:
-          CHANNEL: ${{ github.event.inputs.target_channel || 'uziilive' }}
+          CHANNELS: ${{ github.event.inputs.target_channels }}
           MODE: ${{ github.event.inputs.preferred_quality || '360p_saver' }}
           COOKIES_FILE: "./cookies.txt"
           MAX_RUNTIME_HOURS: "5.3"

@@ -1,0 +1,7 @@
+# Add Kick channel usernames here, one per line.
+# Any creator in this list will be monitored 24/7.
+uziilive
+pb7live
+ac7ionman
+xqc
+adinross
