@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-11-28 18:48:01 UTC",
+  "updated_utc": "2026-11-28 18:53:46 UTC",
   "live_count": 13,
-  "total_count": 22,
+  "total_count": 23,
   "streamers": [
     {
       "name": "uziilive",
@@ -11,7 +11,7 @@
       "live": true,
       "recording": true,
       "title": "\ud83d\udd34 OMEGLE LIVE 18+ | FLIRTING WITH GIRLS \ud83d\udd25\ud83d\udca6",
-      "viewers": 213
+      "viewers": 258
     },
     {
       "name": "pb7live",
@@ -21,17 +21,17 @@
       "live": true,
       "recording": true,
       "title": "Omegle LIVE  | HEYB7 2.0 #omegle",
-      "viewers": 190
+      "viewers": 183
     },
     {
       "name": "riktorrr",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/riktorrr",
-      "live": true,
-      "recording": true,
-      "title": "Riktor Bhai IS live Tel Laga Ke",
-      "viewers": 19
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "rishuomelive",
@@ -41,7 +41,7 @@
       "live": true,
       "recording": true,
       "title": "OMEGLE LIVE \ud83d\ude33| Random Girls Flirting & Funny Reactions \ud83d\ude0d",
-      "viewers": 41
+      "viewers": 35
     },
     {
       "name": "us-tarun1",
@@ -61,7 +61,7 @@
       "live": true,
       "recording": true,
       "title": "FLEXING on OMEGLE\ud83c\udf80 (18+only)",
-      "viewers": 428
+      "viewers": 433
     },
     {
       "name": "bagadbillagang",
@@ -71,7 +71,7 @@
       "live": true,
       "recording": true,
       "title": "\ud83d\udd34 SPICY TRUTH OR DARE \ud83d\ude08 | OMEGLE LIVE",
-      "viewers": 21
+      "viewers": 19
     },
     {
       "name": "rachitdhingra",
@@ -81,7 +81,7 @@
       "live": true,
       "recording": true,
       "title": "flirt with strangers",
-      "viewers": 0
+      "viewers": 2
     },
     {
       "name": "ac7ionman",
@@ -177,6 +177,17 @@
       "live": true,
       "recording": true,
       "title": "Omegle live stream by Tarun",
+      "viewers": 0
+    },
+    {
+      "name": "Ujx Live 2.0",
+      "handle": "@Ujxlivee2.0",
+      "platform": "YouTube",
+      "tier": "YT Normal",
+      "url": "https://www.youtube.com/@Ujxlivee2.0",
+      "live": true,
+      "recording": true,
+      "title": "Only trolling and roasting with girls\ud83d\udd25#omegle #monkeyapp #shortslive #prank  savage  #omegle",
       "viewers": 0
     },
     {
