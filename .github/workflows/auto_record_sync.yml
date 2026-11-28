@@ -2,8 +2,8 @@ name: 24h Live Stream Recorder & Web Sync
 
 on:
   schedule:
-    # Runs automatically every 4 hours so recording stays active 24/7 without manual clicks
-    - cron: "0 */4 * * *"
+    # Watchdog schedule: restarts every 6 hours so monitoring runs 24/7 non-stop
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       target_channel:
@@ -17,7 +17,7 @@ on:
         type: choice
         default: "360p_saver"
         options:
-          - "360p_saver (Extreme Data Saver ~400k - Max Savings)"
+          - "360p_saver (Extreme Data Saver ~450k - Crisp & Sharp)"
           - "360p_high (High Bitrate ~1000k - Sharp Motion)"
           - "original_kick (Lossless Direct Copy - Original)"
 
@@ -27,38 +27,62 @@ permissions:
 jobs:
   record_and_sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 340
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
       - name: Install FFmpeg, yt-dlp, rclone
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg rclone curl jq
-          python3 -m pip install -q --upgrade pip yt-dlp curl_cffi
+          python3 -m pip install -q --upgrade pip
+          pip install -q -r requirements.txt yt-dlp curl_cffi
 
-      - name: Record Stream (4 Hours Window)
+      - name: Prepare Kick & YouTube Cookies
+        env:
+          KICK_COOKIES_SECRET: ${{ secrets.KICK_COOKIES }}
+        run: |
+          if [ -n "$KICK_COOKIES_SECRET" ]; then
+            printf "%s\n" "$KICK_COOKIES_SECRET" > cookies.txt
+            chmod 600 cookies.txt
+            echo "Loaded KICK_COOKIES from GitHub Secret."
+          else
+            echo "No KICK_COOKIES secret set; running cookie-free."
+          fi
+
+      - name: Live Monitoring & Continuous Recorder Loop (Up to 5.5 Hours)
         env:
           CHANNEL: ${{ github.event.inputs.target_channel || 'uziilive' }}
           MODE: ${{ github.event.inputs.preferred_quality || '360p_saver' }}
+          COOKIES_FILE: "./cookies.txt"
+          MAX_RUNTIME_HOURS: "5.3"
+          CHECK_INTERVAL_SEC: "30"
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
         run: |
           python3 live_sync.py
 
-      - name: Upload to Google Drive & Gofile
+      - name: Final Upload to Google Drive & Gofile
         if: always()
         env:
           RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
         run: |
           python3 upload_and_update_site.py
+          rm -f cookies.txt
 
       - name: Commit Updated Site & Links
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/links.json docs/index.html
+          git add docs/links.json docs/index.html || true
           if git diff --cached --quiet; then
             echo "No new stream links to commit."
           else
