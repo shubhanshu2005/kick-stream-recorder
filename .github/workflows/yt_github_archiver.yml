@@ -1,0 +1,23 @@
+name: YouTube 24/7 Archiver Mirror (v3.8.3)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  youtube_v383_mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run YouTube v3.8.3 Archiver (WARP + PO-Token + Drive/Gofile)
+        env:
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          MAX_RUNTIME_HOURS: "5.2"
+          MAX_TOTAL_HOURS: "5.6"
+        run: python3 scripts/yt_v383_runner.py
