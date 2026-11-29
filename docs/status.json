@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-11-29 00:09:28 UTC",
-  "live_count": 6,
-  "total_count": 24,
+  "updated_utc": "2026-11-29 04:24:55 UTC",
+  "live_count": 4,
+  "total_count": 22,
   "streamers": [
     {
       "name": "uziilive",
@@ -18,10 +18,10 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/pb7live",
-      "live": true,
-      "recording": true,
-      "title": "Omegle LIVE  | HEYB7 2.0 #omegle",
-      "viewers": 6
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "riktorrr",
@@ -78,20 +78,20 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/rachitdhingra",
-      "live": true,
-      "recording": true,
-      "title": "flirt with strangers",
-      "viewers": 1
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "ac7ionman",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/ac7ionman",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
+      "live": true,
+      "recording": true,
+      "title": "NEW ORLEANS IRL BAYOU WEEKEND",
+      "viewers": 13299
     },
     {
       "name": "xqc",
@@ -101,7 +101,7 @@
       "live": true,
       "recording": true,
       "title": "\ud83e\udd16LIVE\ud83e\udd16CLICK\ud83e\udd16HERE\ud83e\udd16BACK IN VICE CITY\ud83e\udd16COOL\ud83e\udd16DRAMA\ud83e\udd16NEWS\ud83e\udd16VIDEOS\ud83e\udd16REACTS\ud83e\udd16GAMES\ud83e\udd16STUFF\ud83e\udd16LOCK IT IN\ud83e\udd16CUZZO\ud83e\udd16",
-      "viewers": 7848
+      "viewers": 8186
     },
     {
       "name": "adinross",
@@ -119,8 +119,8 @@
       "platform": "YouTube",
       "tier": "YT Normal + VIP",
       "url": "https://www.youtube.com/@rzislive00",
-      "live": true,
-      "recording": true,
+      "live": false,
+      "recording": false,
       "title": "",
       "viewers": 0
     },
@@ -147,17 +147,6 @@
       "viewers": 0
     },
     {
-      "name": "Uzii Live",
-      "handle": "@UziiLive",
-      "platform": "YouTube",
-      "tier": "YT Normal",
-      "url": "https://www.youtube.com/@UziiLive",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
-    },
-    {
       "name": "Lord Kaos Live",
       "handle": "@LordKaosLive",
       "platform": "YouTube",
@@ -174,17 +163,6 @@
       "platform": "YouTube",
       "tier": "YT Normal",
       "url": "https://www.youtube.com/@floxiclip",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
-    },
-    {
-      "name": "Itstarunk",
-      "handle": "@itstarunk4179",
-      "platform": "YouTube",
-      "tier": "YT Normal",
-      "url": "https://www.youtube.com/@itstarunk4179",
       "live": false,
       "recording": false,
       "title": "",
@@ -231,7 +209,7 @@
       "url": "https://www.youtube.com/@Rachitdhingra",
       "live": true,
       "recording": true,
-      "title": "",
+      "title": "HUNTING BADDIES ON OMEGLE LIVE",
       "viewers": 0
     },
     {
