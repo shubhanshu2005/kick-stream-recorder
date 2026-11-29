@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-29 16:30:43 UTC",
+  "updated_utc": "2026-11-29 22:52:21 UTC",
   "live_count": 3,
   "total_count": 16,
   "streamers": [
@@ -18,20 +18,20 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/pb7live",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
+      "live": true,
+      "recording": true,
+      "title": "Omegle LIVE  | HEYB7 2.0 #omegle",
+      "viewers": 1
     },
     {
       "name": "riktorrr",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/riktorrr",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
+      "live": true,
+      "recording": true,
+      "title": "Tel Khatam Hogya",
+      "viewers": 21
     },
     {
       "name": "rishuomelive",
@@ -78,10 +78,10 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/rachitdhingra",
-      "live": true,
-      "recording": true,
-      "title": "flirt with strangers",
-      "viewers": 1
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "Rz Is Live 00 (Priority)",
@@ -144,8 +144,8 @@
       "platform": "YouTube",
       "tier": "YT Normal",
       "url": "https://www.youtube.com/@Ujxlivee2.0",
-      "live": true,
-      "recording": true,
+      "live": false,
+      "recording": false,
       "title": "",
       "viewers": 0
     },
