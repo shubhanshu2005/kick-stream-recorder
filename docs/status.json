@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-29 07:33:21 UTC",
-  "live_count": 1,
+  "updated_utc": "2026-11-29 16:30:43 UTC",
+  "live_count": 3,
   "total_count": 16,
   "streamers": [
     {
@@ -78,10 +78,10 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/rachitdhingra",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
+      "live": true,
+      "recording": true,
+      "title": "flirt with strangers",
+      "viewers": 1
     },
     {
       "name": "Rz Is Live 00 (Priority)",
@@ -144,8 +144,8 @@
       "platform": "YouTube",
       "tier": "YT Normal",
       "url": "https://www.youtube.com/@Ujxlivee2.0",
-      "live": false,
-      "recording": false,
+      "live": true,
+      "recording": true,
       "title": "",
       "viewers": 0
     },
