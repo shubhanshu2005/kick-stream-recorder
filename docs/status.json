@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-11-29 04:24:55 UTC",
-  "live_count": 4,
-  "total_count": 22,
+  "updated_utc": "2026-11-29 04:28:48 UTC",
+  "live_count": 3,
+  "total_count": 19,
   "streamers": [
     {
       "name": "uziilive",
@@ -91,7 +91,7 @@
       "live": true,
       "recording": true,
       "title": "NEW ORLEANS IRL BAYOU WEEKEND",
-      "viewers": 13299
+      "viewers": 13426
     },
     {
       "name": "xqc",
@@ -101,7 +101,7 @@
       "live": true,
       "recording": true,
       "title": "\ud83e\udd16LIVE\ud83e\udd16CLICK\ud83e\udd16HERE\ud83e\udd16BACK IN VICE CITY\ud83e\udd16COOL\ud83e\udd16DRAMA\ud83e\udd16NEWS\ud83e\udd16VIDEOS\ud83e\udd16REACTS\ud83e\udd16GAMES\ud83e\udd16STUFF\ud83e\udd16LOCK IT IN\ud83e\udd16CUZZO\ud83e\udd16",
-      "viewers": 8186
+      "viewers": 8266
     },
     {
       "name": "adinross",
@@ -196,39 +196,6 @@
       "platform": "YouTube",
       "tier": "YT VIP",
       "url": "https://www.youtube.com/@Roshanecho",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
-    },
-    {
-      "name": "Rachit Dhingra",
-      "handle": "@Rachitdhingra",
-      "platform": "YouTube",
-      "tier": "YT VIP",
-      "url": "https://www.youtube.com/@Rachitdhingra",
-      "live": true,
-      "recording": true,
-      "title": "HUNTING BADDIES ON OMEGLE LIVE",
-      "viewers": 0
-    },
-    {
-      "name": "Apka Aashu",
-      "handle": "@Apka-aashu",
-      "platform": "YouTube",
-      "tier": "YT VIP",
-      "url": "https://www.youtube.com/@Apka-aashu",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
-    },
-    {
-      "name": "Baskar Firoz",
-      "handle": "@baskarfiroz15",
-      "platform": "YouTube",
-      "tier": "YT VIP",
-      "url": "https://www.youtube.com/@baskarfiroz15",
       "live": false,
       "recording": false,
       "title": "",

@@ -19,9 +19,6 @@ YT_CREATORS = [
     {"name": "Ujx Live 2.0", "handle": "@Ujxlivee2.0", "cid": "UCjAB47M8LiPXi61pQd_ii1Q", "tier": "YT Normal"},
     {"name": "Realzeal", "handle": "@Realzeal.official", "cid": "UCDxTnyiBjk-SI3ySaGjw9wA", "tier": "YT VIP"},
     {"name": "Roshan Echo", "handle": "@Roshanecho", "cid": "UCppBiGQ7ct83q8IcLKSF2vQ", "tier": "YT VIP"},
-    {"name": "Rachit Dhingra", "handle": "@Rachitdhingra", "cid": "UCuMoWV3vfGWQ397CNTTbg0g", "tier": "YT VIP"},
-    {"name": "Apka Aashu", "handle": "@Apka-aashu", "cid": "UCGFi8l9sf5ab4hVJf7byBZg", "tier": "YT VIP"},
-    {"name": "Baskar Firoz", "handle": "@baskarfiroz15", "cid": "UCSuA9LrSsE4-GSaSYDUZhNw", "tier": "YT VIP"},
 ]
 
 def check_kick(ch):
