@@ -61,7 +61,13 @@ FAST_POLL_MODE = True              # True = 25s poll (high priority); False = 45
 
 _test_ch_raw = os.environ.get("TEST_CHANNELS_JSON", "").strip()
 if _test_ch_raw:
-    YOUTUBE_CHANNELS = json.loads(_test_ch_raw)
+    if _test_ch_raw.startswith("["):
+        YOUTUBE_CHANNELS = json.loads(_test_ch_raw)
+    else:
+        YOUTUBE_CHANNELS = [
+            {"name": p.split(":")[0].lstrip("@"), "handle": p.split(":")[0], "channel_id": p.split(":")[1] if ":" in p else ""}
+            for p in _test_ch_raw.split(",") if p.strip()
+        ]
 
 # Validate user edited placeholders
 _VALID_CHANNELS = []
