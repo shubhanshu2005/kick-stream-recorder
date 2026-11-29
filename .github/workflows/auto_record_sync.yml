@@ -87,5 +87,6 @@ jobs:
             echo "No new stream links to commit."
           else
             git commit -m "Auto-update stream library & watchable links"
+            git pull --rebase origin main
             git push origin main
           fi
