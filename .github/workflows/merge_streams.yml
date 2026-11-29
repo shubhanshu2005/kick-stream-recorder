@@ -19,5 +19,5 @@ jobs:
           curl -fsSL https://rclone.org/install.sh | sudo bash
       - name: Merge Completed Stream Chunks to Compact MP4
         env:
-          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG_SECRET }}
+          RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
         run: python scripts/merge_chunks.py
