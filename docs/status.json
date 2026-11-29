@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-11-29 04:28:48 UTC",
-  "live_count": 3,
-  "total_count": 19,
+  "updated_utc": "2026-11-29 06:20:54 UTC",
+  "live_count": 1,
+  "total_count": 16,
   "streamers": [
     {
       "name": "uziilive",
@@ -78,36 +78,6 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/rachitdhingra",
-      "live": false,
-      "recording": false,
-      "title": "",
-      "viewers": 0
-    },
-    {
-      "name": "ac7ionman",
-      "platform": "Kick",
-      "tier": "Kick 24/7",
-      "url": "https://kick.com/ac7ionman",
-      "live": true,
-      "recording": true,
-      "title": "NEW ORLEANS IRL BAYOU WEEKEND",
-      "viewers": 13426
-    },
-    {
-      "name": "xqc",
-      "platform": "Kick",
-      "tier": "Kick 24/7",
-      "url": "https://kick.com/xqc",
-      "live": true,
-      "recording": true,
-      "title": "\ud83e\udd16LIVE\ud83e\udd16CLICK\ud83e\udd16HERE\ud83e\udd16BACK IN VICE CITY\ud83e\udd16COOL\ud83e\udd16DRAMA\ud83e\udd16NEWS\ud83e\udd16VIDEOS\ud83e\udd16REACTS\ud83e\udd16GAMES\ud83e\udd16STUFF\ud83e\udd16LOCK IT IN\ud83e\udd16CUZZO\ud83e\udd16",
-      "viewers": 8266
-    },
-    {
-      "name": "adinross",
-      "platform": "Kick",
-      "tier": "Kick 24/7",
-      "url": "https://kick.com/adinross",
       "live": false,
       "recording": false,
       "title": "",

@@ -31,7 +31,7 @@
     <!-- Nav Tabs -->
     <nav class="flex gap-2 overflow-x-auto pb-1">
       <button onclick="switchTab('fleet')" id="tab-fleet" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap">Live Fleet & Links</button>
-      <button onclick="switchTab('creators')" id="tab-creators" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">All Creators (19)</button>
+      <button onclick="switchTab('creators')" id="tab-creators" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">All Creators (16)</button>
       <button onclick="switchTab('controls')" id="tab-controls" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">Controls & Settings</button>
     </nav>
 
@@ -59,7 +59,7 @@
             <span class="text-xs text-slate-400">Kick 24/7 Monitor</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-400 font-medium">Active</span>
           </div>
-          <div class="text-lg font-bold text-white mt-1">11 Channels</div>
+          <div class="text-lg font-bold text-white mt-1">8 Channels</div>
           <div class="text-xs text-slate-400 mt-1">GitHub Actions 24h Loop</div>
         </a>
       </div>
@@ -67,7 +67,7 @@
       <div class="card rounded-xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-semibold text-white">All 19 Streamers · Live & Recording Status</h2>
+            <h2 class="text-sm font-semibold text-white">All 16 Streamers · Live & Recording Status</h2>
             <p id="statusTimestamp" class="text-[11px] text-slate-400">Syncing status...</p>
           </div>
           <button onclick="loadStreamerStatus()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">Refresh</button>
@@ -151,10 +151,7 @@
       { name: "us-tarun1", handle: "kick.com/us-tarun1", tier: "Kick 24/7" },
       { name: "kalkilive", handle: "kick.com/kalkilive", tier: "Kick 24/7" },
       { name: "bagadbillagang", handle: "kick.com/bagadbillagang", tier: "Kick 24/7" },
-      { name: "rachitdhingra", handle: "kick.com/rachitdhingra", tier: "Kick 24/7" },
-      { name: "ac7ionman", handle: "kick.com/ac7ionman", tier: "Kick 24/7" },
-      { name: "xqc", handle: "kick.com/xqc", tier: "Kick 24/7" },
-      { name: "adinross", handle: "kick.com/adinross", tier: "Kick 24/7" }
+      { name: "rachitdhingra", handle: "kick.com/rachitdhingra", tier: "Kick 24/7" }
     ];
 
     function renderRecordings(items) {

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 KICK_CREATORS = [
     "uziilive", "pb7live", "riktorrr", "rishuomelive", "us-tarun1",
-    "kalkilive", "bagadbillagang", "rachitdhingra", "ac7ionman", "xqc", "adinross"
+    "kalkilive", "bagadbillagang", "rachitdhingra"
 ]
 
 YT_CREATORS = [
