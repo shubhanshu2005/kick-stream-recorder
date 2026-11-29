@@ -48,16 +48,20 @@ YOUTUBE_CHANNELS = [
     {"name": "Ujx Live 2.0", "handle": "@Ujxlivee2.0", "channel_id": "UCjAB47M8LiPXi61pQd_ii1Q"},
 ]
 
-SEGMENT_SECONDS = 900              # 900 = har 15 minute me chunk upload hoga (zero data loss)
+SEGMENT_SECONDS = int(os.environ.get("SEGMENT_SECONDS", "3600"))  # 1-hour rolling chunks (override via env for tests)
 MAX_RUNTIME_HOURS = float(os.environ.get("MAX_RUNTIME_HOURS", "5.2"))           # Kaggle 12h limit se pehle clean exit (11.0h safe)
 MAX_TOTAL_HOURS = float(os.environ.get("MAX_TOTAL_HOURS", "5.6"))             # Hard shutdown + upload drain deadline
 MIN_CHUNK_BYTES = 1_000_000        # Minimum file size (1 MB)
 MIN_MEDIA_DURATION_SEC = 5.0       # 5s se chhote corrupt stubs skip honge
 MIN_PARTIAL_DURATION_SEC = 45.0    # Anti-chopping floor (botcheck/403 tiny partials discard)
-DRIVE_FOLDER = "YouTubeRecordings"  # Google Drive me main folder ka naam
+DRIVE_FOLDER = os.environ.get("DRIVE_FOLDER_OVERRIDE", "YouTubeRecordings").strip() or "YouTubeRecordings"  # Google Drive me main folder ka naam
 UPLOAD_WORKERS = 2                 # Parallel upload threads
 FAST_POLL_MODE = True              # True = 25s poll (high priority); False = 45-60s poll
 # ====================================================================================
+
+_test_ch_raw = os.environ.get("TEST_CHANNELS_JSON", "").strip()
+if _test_ch_raw:
+    YOUTUBE_CHANNELS = json.loads(_test_ch_raw)
 
 # Validate user edited placeholders
 _VALID_CHANNELS = []

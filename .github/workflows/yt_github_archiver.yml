@@ -4,6 +4,22 @@ on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      test_channels_json:
+        description: "Optional JSON channels override for live testing"
+        required: false
+        default: ""
+        type: string
+      segment_seconds:
+        description: "Segment duration in seconds (default 3600)"
+        required: false
+        default: "3600"
+        type: string
+      max_runtime_hours:
+        description: "Max runtime in hours (default 5.2)"
+        required: false
+        default: "5.2"
+        type: string
 
 jobs:
   youtube_v383_mirror:
@@ -23,6 +39,8 @@ jobs:
         env:
           RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
-          MAX_RUNTIME_HOURS: "5.2"
+          TEST_CHANNELS_JSON: ${{ github.event.inputs.test_channels_json }}
+          SEGMENT_SECONDS: ${{ github.event.inputs.segment_seconds || '3600' }}
+          MAX_RUNTIME_HOURS: ${{ github.event.inputs.max_runtime_hours || '5.2' }}
           MAX_TOTAL_HOURS: "5.6"
         run: python3 scripts/yt_v383_runner.py
