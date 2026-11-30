@@ -1236,25 +1236,45 @@ def _fetch_yt_html(url, cookie_path=None):
 
 def _scan_streams_tab(handle, cid, cookie_path=None):
     html_streams = _fetch_yt_html(f"https://www.youtube.com/{handle}/streams", cookie_path=cookie_path)
+    if not html_streams:
+        return None
     checked = set()
+    cands = []
     for m in re.finditer(r'"(?:videoId|contentId)"\s*:\s*"([A-Za-z0-9_-]{11})"', html_streams):
         cand = m.group(1)
-        if cand in checked:
-            continue
-        ctx = html_streams[max(0, m.start() - 1200) : min(len(html_streams), m.end() + 2600)].lower()
-        if any(
+        if cand not in checked:
+            checked.add(cand)
+            cands.append((cand, m.start(), m.end()))
+
+    # Pass 1: check modern & legacy badges
+    for cand, start_idx, end_idx in cands[:10]:
+        ctx = html_streams[max(0, start_idx - 1200) : min(len(html_streams), end_idx + 2600)].lower()
+        is_live_badge = any(
             k in ctx
             for k in (
+                '"text":"live"', '"text": "live"',
+                'thumbnail_overlay_badge_style_live',
                 '"islivenow":true', '"style":"live"',
-                "badge_style_type_live_now", "thumbnail_overlay_badge_style_live", '"imagename":"live"',
+                "badge_style_type_live_now", '"imagename":"live"',
             )
-        ):
-            checked.add(cand)
+        )
+        is_upcoming = '"text":"upcoming"' in ctx or ('thumbnail_overlay_badge_style_default' in ctx and 'upcoming' in ctx)
+        if is_live_badge and not is_upcoming:
             verified = parse_live_video_details(
                 _fetch_yt_html(f"https://www.youtube.com/watch?v={cand}", cookie_path=cookie_path), cid
             )
             if verified:
                 return verified
+
+    # Pass 2: fallback verification of the newest stream candidate (guards against masked waiting rooms on /live)
+    if cands:
+        top_cand = cands[0][0]
+        verified = parse_live_video_details(
+            _fetch_yt_html(f"https://www.youtube.com/watch?v={top_cand}", cookie_path=cookie_path), cid
+        )
+        if verified:
+            return verified
+
     return None
 
 
