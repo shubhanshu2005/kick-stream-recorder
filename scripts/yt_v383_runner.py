@@ -38,6 +38,7 @@ from queue import Empty, Queue
 # Apne YouTube channels add karo.
 # Channel ID (24-char "UC..." ID) optional hai, lekin dene se live detection zyada accurate hota hai.
 YOUTUBE_CHANNELS = [
+    {"name": "Rishikesh Bawaal", "handle": "@Rishikeshbawaal", "channel_id": "UCabpdv56SjK3Vexbw2-TFmg"},
     {"name": "Jassi Is Live 06", "handle": "@jassiislivee06", "channel_id": "UCIwT40YldDSQ64zVL1HJ1Bw"},
     {"name": "The Jassi Live", "handle": "@thejassilive", "channel_id": "UC5TqzXAyi39csmR72vynW2w"},
     {"name": "HEYB69", "handle": "@HEYB69IRL", "channel_id": "UCIj7XNPnTHQ8WRQVcDyfEiA"},
