@@ -2,7 +2,8 @@ name: YouTube 24/7 Archiver Mirror (v3.8.3)
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    # Off-peak schedule every 4h to avoid GitHub :00 cron drops
+    - cron: '23 */4 * * *'
   workflow_dispatch:
     inputs:
       test_channels_json:
@@ -20,6 +21,10 @@ on:
         required: false
         default: "5.2"
         type: string
+
+concurrency:
+  group: yt-github-archiver
+  cancel-in-progress: false
 
 jobs:
   youtube_v383_mirror:

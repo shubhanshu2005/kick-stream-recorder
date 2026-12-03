@@ -2,8 +2,8 @@ name: 24h Live Stream Recorder & Web Sync
 
 on:
   schedule:
-    # Watchdog schedule: restarts every 6 hours so monitoring runs 24/7 non-stop
-    - cron: "0 */6 * * *"
+    # Off-peak watchdog every 4h to avoid GitHub :00 cron drops
+    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       target_channels:
@@ -23,6 +23,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: kick-live-sync
+  cancel-in-progress: false
 
 jobs:
   record_and_sync:
