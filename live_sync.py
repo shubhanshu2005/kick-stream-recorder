@@ -24,7 +24,7 @@ MODE = os.environ.get("MODE", "360p_saver")
 COOKIES_FILE = os.environ.get("COOKIES_FILE", "./cookies.txt").strip()
 MAX_RUNTIME_HOURS = float(os.environ.get("MAX_RUNTIME_HOURS", "3.85"))
 CHECK_INTERVAL_SEC = int(os.environ.get("CHECK_INTERVAL_SEC", "30"))
-SEGMENT_SECONDS = int(os.environ.get("SEGMENT_SECONDS", "1800"))
+SEGMENT_SECONDS = int(os.environ.get("SEGMENT_SECONDS", "3600"))
 CHANNELS_INPUT = os.environ.get("CHANNELS", "").strip()
 
 OUT_DIR = Path("./output_streams")
