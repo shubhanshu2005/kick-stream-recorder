@@ -106,4 +106,4 @@ def process_root(root_folder):
 if __name__ == "__main__":
     setup_rclone()
     process_root("YouTubeRecordings")
-    process_root("KickRecordings")
+    process_root("Kick")
