@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-04 19:44:09 UTC",
-  "live_count": 8,
+  "updated_utc": "2026-12-05 02:06:52 UTC",
+  "live_count": 2,
   "total_count": 16,
   "streamers": [
     {
@@ -8,10 +8,10 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/uziilive",
-      "live": true,
-      "recording": true,
-      "title": "\ud83d\udd34 OMEGLE LIVE 18+ | FLIRTING WITH GIRLS \ud83d\udd25\ud83d\udca6",
-      "viewers": 201
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "pb7live",
@@ -38,40 +38,40 @@
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/rishuomelive",
-      "live": true,
-      "recording": true,
-      "title": "OMEGLE LIVE \ud83d\ude33| Random Girls Flirting & Funny Reactions \ud83d\ude0d",
-      "viewers": 29
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "us-tarun1",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/us-tarun1",
-      "live": true,
-      "recording": true,
-      "title": "OMEGLE LIVE AND FUNN \ud83d\udd34",
-      "viewers": 53
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "kalkilive",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/kalkilive",
-      "live": true,
-      "recording": true,
-      "title": "FLIRTING WITH STRANGERS\ud83c\udf19\ud83d\ude08 (18+only)",
-      "viewers": 311
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "bagadbillagang",
       "platform": "Kick",
       "tier": "Kick 24/7",
       "url": "https://kick.com/bagadbillagang",
-      "live": true,
-      "recording": true,
-      "title": "\ud83d\udd34 OMEGLE LIVE 18+ | FLIRTING WITH GIRLS \ud83d\udd25\ud83d\udca6",
-      "viewers": 172
+      "live": false,
+      "recording": false,
+      "title": "",
+      "viewers": 0
     },
     {
       "name": "rachitdhingra",
@@ -166,8 +166,8 @@
       "platform": "YouTube",
       "tier": "YT VIP",
       "url": "https://www.youtube.com/@Roshanecho",
-      "live": true,
-      "recording": true,
+      "live": false,
+      "recording": false,
       "title": "",
       "viewers": 0
     }
