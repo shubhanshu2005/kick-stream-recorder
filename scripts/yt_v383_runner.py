@@ -51,6 +51,7 @@ YOUTUBE_CHANNELS = [
     {"name": "Lord Kaos Live", "handle": "@LordKaosLive", "channel_id": "UCXko2yIdrU5G9Mr_VSTFPKQ"},
     {"name": "floxiclip", "handle": "@floxiclip", "channel_id": "UCNty54b8Vzmk-9BRYfF0EVQ"},
     {"name": "Ujx Live 2.0", "handle": "@Ujxlivee2.0", "channel_id": "UCjAB47M8LiPXi61pQd_ii1Q"},
+    {"name": "Nosharam Vibes", "handle": "@Nosharamvibess", "channel_id": "UC_d2nlH997INIcBH2K5FtPA"},
 ]
 
 SEGMENT_SECONDS = int(os.environ.get("SEGMENT_SECONDS", "3600"))  # 1-hour rolling chunks (override via env for tests)
