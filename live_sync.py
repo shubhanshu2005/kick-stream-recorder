@@ -176,6 +176,7 @@ def start_recorder(channel, info, use_ytdlp_fallback=False):
         cmd = [
             "ffmpeg",
             "-hide_banner", "-loglevel", "warning", "-nostats",
+            "-rw_timeout", "15000000",
             "-reconnect", "1", "-reconnect_streamed", "1",
             "-reconnect_on_network_error", "1", "-reconnect_delay_max", "10",
             "-i", playback_url,
@@ -272,9 +273,15 @@ def enqueue_completed_segments(active_channels_set):
         upload_queue.put(ap)
 
 
+NUM_UPLOAD_WORKERS = 3
+
+
 def main():
-    worker = threading.Thread(target=upload_worker, daemon=True)
-    worker.start()
+    workers = []
+    for _ in range(NUM_UPLOAD_WORKERS):
+        t = threading.Thread(target=upload_worker, daemon=True)
+        t.start()
+        workers.append(t)
 
     active_recordings = {}
     fallback_cooldown = {}
@@ -344,8 +351,10 @@ def main():
         except Exception:
             pass
 
-    # Wait for in-flight background uploads, then sweep any remaining files
-    upload_queue.put(None)
+    # Enqueue all remaining files, wait for parallel upload workers, then final sweep
+    enqueue_completed_segments(set())
+    for _ in range(NUM_UPLOAD_WORKERS):
+        upload_queue.put(None)
     upload_queue.join()
     uploader.sweep_and_upload()
     print("✅ Multi-creator Kick monitoring cycle finished.", flush=True)

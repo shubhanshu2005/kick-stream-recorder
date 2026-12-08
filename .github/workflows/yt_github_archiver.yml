@@ -2,8 +2,8 @@ name: YouTube 24/7 Archiver Mirror (v3.8.3)
 
 on:
   schedule:
-    # Off-peak schedule every 4h to avoid GitHub :00 cron drops
-    - cron: '23 */4 * * *'
+    # Hourly watchdog with concurrency lock so GitHub cron drops never cause gaps
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       test_channels_json:
@@ -21,6 +21,9 @@ on:
         required: false
         default: "5.2"
         type: string
+
+permissions:
+  actions: write
 
 concurrency:
   group: yt-github-archiver
@@ -46,6 +49,13 @@ jobs:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
           TEST_CHANNELS_JSON: ${{ github.event.inputs.test_channels_json }}
           SEGMENT_SECONDS: ${{ github.event.inputs.segment_seconds || '3600' }}
-          MAX_RUNTIME_HOURS: ${{ github.event.inputs.max_runtime_hours || '5.2' }}
-          MAX_TOTAL_HOURS: "5.6"
+          MAX_RUNTIME_HOURS: ${{ github.event.inputs.max_runtime_hours || '4.5' }}
+          MAX_TOTAL_HOURS: "5.2"
         run: python3 scripts/yt_v383_runner.py
+
+      - name: Chain Next 24/7 YouTube Session
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run yt_github_archiver.yml --repo "${{ github.repository }}" || true

@@ -2,8 +2,8 @@ name: 24h Live Stream Recorder & Web Sync
 
 on:
   schedule:
-    # Off-peak watchdog every 4h to avoid GitHub :00 cron drops
-    - cron: "17 */4 * * *"
+    # Hourly watchdog with concurrency lock so GitHub cron drops never cause gaps
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       target_channels:
@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: kick-live-sync
@@ -31,7 +32,7 @@ concurrency:
 jobs:
   record_and_sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 245
+    timeout-minutes: 345
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -65,7 +66,7 @@ jobs:
           CHANNELS: ${{ github.event.inputs.target_channels }}
           MODE: ${{ github.event.inputs.preferred_quality || '360p_saver' }}
           COOKIES_FILE: "./cookies.txt"
-          MAX_RUNTIME_HOURS: "3.85"
+          MAX_RUNTIME_HOURS: "3.75"
           CHECK_INTERVAL_SEC: "30"
           RCLONE_CONFIG_SECRET: ${{ secrets.RCLONE_CONFIG }}
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
@@ -80,3 +81,10 @@ jobs:
         run: |
           python3 upload_and_update_site.py
           rm -f cookies.txt
+
+      - name: Chain Next 24/7 Session
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run auto_record_sync.yml --repo "${{ github.repository }}" || true
